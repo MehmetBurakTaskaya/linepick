@@ -1,0 +1,4 @@
+dist
+node_modules
+docs/media
+package-lock.json
