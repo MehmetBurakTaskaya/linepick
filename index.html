@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Linepick: which checkout line is fairest, and which is fastest?</title>
+    <meta
+      name="description"
+      content="Three copies of one supermarket checkout, the same shoppers with the same baskets, three ways to queue. See who waits, how long, and who gets overtaken."
+    />
+    <meta name="author" content="Mehmet Burak Taşkaya" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:title" content="Which checkout line is fairest, and which is fastest?" />
+    <meta
+      property="og:description"
+      content="Separate lines, one shared line, or an express till: the same shoppers, three layouts, side by side. An interactive simulation."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://mehmetburaktaskaya.github.io/linepick/social-preview.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script>
+      // The theme is set before first paint, so a dark-mode visitor never gets a flash of light.
+      (function () {
+        var stored = null;
+        try {
+          stored = localStorage.getItem('theme');
+        } catch (e) {}
+        var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = stored || (dark ? 'dark' : 'light');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#stage">Skip to the simulation</a>
+
+    <header class="masthead">
+      <div class="masthead-text">
+        <h1>Which checkout line is fairest, and which is fastest?</h1>
+        <p class="deck">
+          One supermarket, copied three times. The same shoppers walk up at the same moments with
+          the same baskets, to the same cashiers. The only thing that changes is how they queue.
+        </p>
+      </div>
+      <button class="quiet" id="theme-toggle" type="button" aria-label="Switch colour theme">
+        <span id="theme-label">Dark</span>
+      </button>
+    </header>
+
+    <main class="layout">
+      <section class="stage" id="stage" aria-label="Simulation">
+        <div class="transport">
+          <button class="primary" id="play" type="button" aria-keyshortcuts="Space">Pause</button>
+          <button id="restart" type="button" aria-keyshortcuts="R">Restart</button>
+          <button id="follow" type="button" aria-keyshortcuts="F">Follow a shopper</button>
+          <button id="skip" type="button" aria-keyshortcuts="S">Skip to closing</button>
+
+          <div class="stepper" role="group" aria-label="Time scale">
+            <button id="slower" type="button" aria-label="Slower" aria-keyshortcuts="[">−</button>
+            <output id="speed" aria-live="off">30×</output>
+            <button id="faster" type="button" aria-label="Faster" aria-keyshortcuts="]">+</button>
+          </div>
+
+          <p class="shop-clock">
+            <span class="visually-hidden">Shop clock</span><output id="clock">0:00</output>
+          </p>
+
+          <div class="seed">
+            <label for="seed">Seed</label>
+            <input id="seed" type="number" min="0" max="999999" step="1" inputmode="numeric" />
+            <button id="reseed" type="button" aria-keyshortcuts="N">New seed</button>
+          </div>
+        </div>
+
+        <div id="lanes"></div>
+
+        <div class="verdict" id="verdict" aria-live="polite">
+          <p class="verdict-line" id="verdict-line"></p>
+          <p class="verdict-detail" id="verdict-detail"></p>
+        </div>
+
+        <div class="tries" aria-label="Setups to try">
+          <span class="tries-label">Try</span>
+          <button type="button" data-preset="default">The default three</button>
+          <button type="button" data-preset="eyes">
+            Picked blind, picked well, always switching
+          </button>
+          <button type="button" data-preset="textbook">The textbook case</button>
+          <button type="button" data-preset="items">Count items, not people</button>
+          <button type="button" data-preset="kiosks">Swap a till for self-checkout</button>
+          <button type="button" data-preset="saturday">A slammed Saturday</button>
+          <button type="button" data-preset="one">One till</button>
+        </div>
+
+        <div class="legend" aria-label="Legend">
+          <ul>
+            <li>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="8" cy="8" r="5" fill="currentColor" />
+              </svg>
+              Waiting
+            </li>
+            <li>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle
+                  cx="8"
+                  cy="8"
+                  r="4.1"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                />
+              </svg>
+              At a till
+            </li>
+            <li>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="8" cy="8" r="5" fill="var(--accent)" />
+              </svg>
+              Has watched a later arrival go first
+            </li>
+            <li>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M4.5 0h7L8 4.5z" fill="currentColor" />
+                <circle cx="8" cy="10.5" r="2.4" fill="currentColor" />
+                <circle
+                  cx="8"
+                  cy="10.5"
+                  r="4.6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.2"
+                />
+              </svg>
+              The shopper you follow
+            </li>
+          </ul>
+          <p>
+            Each floor is seen from above, tills on the right; a bigger dot is a bigger basket, and
+            a till’s belt fills as the basket is worked through. The bars under each floor are the
+            waits so far on one shared scale: how long people stood in line before reaching a till,
+            leaving out those who walked straight up to a free one. The coloured part of a bar is
+            the people who were overtaken. Click any shopper to follow the same person in all three
+            shops.
+          </p>
+        </div>
+      </section>
+
+      <aside class="settings" aria-label="Settings">
+        <details id="settings-details">
+          <summary>Settings</summary>
+          <form id="settings" onsubmit="return false;"></form>
+          <div class="settings-actions">
+            <button id="copy-link" type="button">Copy link to this setup</button>
+            <button id="reset" type="button">Reset settings</button>
+            <button id="shortcuts-open" type="button" aria-keyshortcuts="?">
+              Keyboard shortcuts
+            </button>
+          </div>
+        </details>
+      </aside>
+
+      <section class="panel longrun" id="longrun" aria-labelledby="longrun-title">
+        <div class="panel-head">
+          <h2 id="longrun-title">One hour proves little</h2>
+          <p>
+            A single hour at the tills is mostly luck: one trolley piled high at the wrong moment
+            and a layout looks terrible. So here the doors never close. Each layout serves the same
+            <span id="long-count"></span> shoppers at the settings above, and the first
+            <span id="long-warmup"></span> are left out so the empty shop at opening time does not
+            flatter anyone.
+          </p>
+        </div>
+        <div class="longrun-controls">
+          <button class="primary" id="long-run" type="button" aria-keyshortcuts="L">
+            Run it again
+          </button>
+          <p id="long-status" role="status"></p>
+        </div>
+        <div class="runs" id="runs"></div>
+        <ul class="run-key" aria-label="Marks on the axis">
+          <li>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="4" fill="currentColor" />
+            </svg>
+            Average
+          </li>
+          <li>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 3l5 9H3z" fill="currentColor" />
+            </svg>
+            Median
+          </li>
+          <li>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 3.6l4.4 8H3.6z" fill="none" stroke="currentColor" stroke-width="1.4" />
+            </svg>
+            19 in 20 waited less
+          </li>
+          <li>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 2v10M4.5 12h7" fill="none" stroke="currentColor" stroke-width="1.4" />
+            </svg>
+            99 in 100 waited less
+          </li>
+          <li>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M8 1v14"
+                fill="none"
+                stroke="var(--accent)"
+                stroke-width="2"
+                stroke-dasharray="4 3"
+              />
+            </svg>
+            Average according to the formula
+          </li>
+        </ul>
+        <p class="longrun-summary" id="long-summary"></p>
+      </section>
+
+      <section class="panel how" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <div class="prose">
+          <div>
+            <h3>The same people, three times</h3>
+            <p>
+              The seed decides everything about the shoppers before any shop opens: the moment each
+              one reaches the checkout area, how much is in the basket, how long they fumble with
+              payment, whether something goes wrong. That list is made once and handed to all three
+              lanes. The cashiers are shared too: till 3 has the same person behind it in every
+              lane, a little quicker or slower than average.
+            </p>
+            <p>
+              Shoppers arrive at random at a steady average rate, which is to say the gaps between
+              them are exponential. Nothing happens between events, so the simulation jumps from one
+              arrival or departure to the next instead of ticking through time.
+            </p>
+            <h3>What a shopper costs</h3>
+            <p class="equation">
+              time at the till = <var>items</var> × <var>scan time</var> ÷
+              <var>cashier speed</var> + <var>paying</var> + <var>hold-up</var>
+            </p>
+            <p id="cost-note"></p>
+            <h3>How busy the shop is</h3>
+            <p>
+              The load is the work arriving per till as a share of what an average cashier can do.
+              With <var>c</var> tills, a mean time at the till of <var>E[S]</var> and a load of
+              <var>ρ</var>, shoppers arrive at
+            </p>
+            <p class="equation"><var>λ</var> = <var>ρ</var> · <var>c</var> / <var>E[S]</var></p>
+            <p>
+              At 85% a cashier is idle about one minute in seven. That sounds comfortable, and it is
+              the region where queues start to get long, because the idle minutes rarely fall where
+              they are needed.
+            </p>
+            <h3>The layouts</h3>
+            <table class="layout-table" id="layout-table">
+              <tbody></tbody>
+            </table>
+            <p id="switch-note">
+              Switching works like this: only the last person in a line can gain by moving, and they
+              move the moment their place in another line would be strictly better than the one they
+              have. Nobody leaves the middle of a line, and nobody abandons a till.
+            </p>
+            <p id="kiosk-note"></p>
+          </div>
+          <div>
+            <h3>What is measured</h3>
+            <p>
+              A wait runs from the moment a shopper joins a line to the moment they reach a till.
+              The time at the till is not counted. Median, 95th percentile and longest wait describe
+              the same list of waits from the middle outwards.
+            </p>
+            <p>
+              A shopper <em>got overtaken</em> if at least one person who arrived after them reached
+              a till before them. In a shared line that cannot happen. With separate lines it
+              happens whenever the neighbouring line moves faster, and with an express till it is
+              the whole idea.
+            </p>
+            <h3>What the formulas say</h3>
+            <p>
+              For a shared line with random arrivals and exponential service times, the average wait
+              has been known since 1917. With <var>a</var> = <var>λ</var> <var>E[S]</var>:
+            </p>
+            <p class="equation">
+              <var>C</var> = <var>T</var> / (<var>T</var> + Σ<sub><var>k</var>&lt;<var>c</var></sub>
+              <var>a</var><sup><var>k</var></sup
+              >/<var>k</var>!), &nbsp; <var>T</var> = (<var>a</var><sup><var>c</var></sup
+              >/<var>c</var>!) · <var>c</var>/(<var>c</var> − <var>a</var>)
+            </p>
+            <p class="equation">
+              <var>W</var> = <var>C</var> · <var>E[S]</var> / (<var>c</var> − <var>a</var>)
+            </p>
+            <p>
+              This is the Erlang C formula; <var>C</var> is the chance of having to wait at all.
+              Real baskets are not exponential, and for those there is no exact result with several
+              tills. The usual shortcut multiplies <var>W</var> by (1 + <var>CV</var>²) / 2, where
+              <var>CV</var> is the spread of the time at the till relative to its mean. The long-run
+              panel shows that estimate and marks it as one.
+            </p>
+            <p>
+              Lines picked blind and never left are the other case with an exact answer. Each line
+              is then a queue of its own with a <var>c</var>-th of the arrivals, and the
+              Pollaczek–Khinchine formula gives
+            </p>
+            <p class="equation">
+              <var>W</var> = <var>λ</var><sub>1</sub> <var>E[S²]</var> / (2 (1 − <var>λ</var
+              ><sub>1</sub> <var>E[S]</var>)), &nbsp; <var>λ</var><sub>1</sub> = <var>λ</var> /
+              <var>c</var>
+            </p>
+            <p>
+              For everything in between, where people look before they choose, there is no formula
+              to check against, only the simulation.
+            </p>
+            <h3>What this leaves out</h3>
+            <p>
+              Walking. In a real shop the front of a shared line is a few steps from the till that
+              just came free, and those seconds are paid by every single customer. Here everybody is
+              at their till the instant it opens up, which is generous to the shared line.
+            </p>
+            <p>
+              People, mostly. Nobody here gives up and leaves the basket on a shelf, nobody picks
+              the cashier they know is fast, nobody is put off by one long line that looks worse
+              than five short ones. The shop never opens or closes a till, and the stream of
+              shoppers never swells into a rush.
+            </p>
+            <h3>How to read the numbers</h3>
+            <p>
+              As behaviour, not as a forecast for any shop. The settings are round numbers and the
+              figures move with them. What I would trust is the ordering and its reasons, and even
+              those only after the long run agrees with the hour above.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <p>
+        Made by
+        <a href="https://github.com/MehmetBurakTaskaya" rel="author">Mehmet Burak Taşkaya</a>. One
+        of a few small simulations of everyday questions.
+        <a href="https://github.com/MehmetBurakTaskaya/linepick">Source on GitHub</a>, MIT licensed.
+      </p>
+    </footer>
+
+    <dialog id="shortcuts" aria-labelledby="shortcuts-title">
+      <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+      <dl>
+        <div>
+          <dt><kbd>Space</kbd></dt>
+          <dd>Play or pause</dd>
+        </div>
+        <div>
+          <dt><kbd>F</kbd></dt>
+          <dd>Follow a shopper, or stop</dd>
+        </div>
+        <div>
+          <dt><kbd>R</kbd></dt>
+          <dd>Restart with the same seed</dd>
+        </div>
+        <div>
+          <dt><kbd>N</kbd></dt>
+          <dd>New seed</dd>
+        </div>
+        <div>
+          <dt><kbd>S</kbd></dt>
+          <dd>Skip to closing</dd>
+        </div>
+        <div>
+          <dt><kbd>[</kbd> <kbd>]</kbd></dt>
+          <dd>Slower, faster</dd>
+        </div>
+        <div>
+          <dt><kbd>L</kbd></dt>
+          <dd>Run the long run</dd>
+        </div>
+        <div>
+          <dt><kbd>T</kbd></dt>
+          <dd>Light or dark theme</dd>
+        </div>
+        <div>
+          <dt><kbd>?</kbd></dt>
+          <dd>This list</dd>
+        </div>
+      </dl>
+      <form method="dialog">
+        <button class="primary" type="submit">Close</button>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
