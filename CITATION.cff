@@ -1,12 +1,12 @@
 cff-version: 1.2.0
-title: 'Linepick: which checkout line setup is fairest, and which is fastest?'
-message: 'If you use this work, please cite this repository.'
+title: "Linepick: which checkout line setup is fairest, and which is fastest?"
+message: "If you use this work, please cite this repository."
 type: software
 authors:
   - family-names: Taşkaya
     given-names: Mehmet Burak
-    orcid: 'https://orcid.org/0009-0002-0178-5199'
-repository-code: 'https://github.com/MehmetBurakTaskaya/linepick'
-url: 'https://mehmetburaktaskaya.github.io/linepick/'
+    orcid: "https://orcid.org/0009-0002-0178-5199"
+repository-code: "https://github.com/MehmetBurakTaskaya/linepick"
+url: "https://mehmetburaktaskaya.github.io/linepick/"
 license: MIT
 date-released: 2026-11-29
