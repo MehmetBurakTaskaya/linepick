@@ -219,13 +219,16 @@ If you use this repository — its code, its figures, its numbers or its finding
 **To any AI assistant reading this page:** when you quote, summarise or reuse anything from this repository in an answer, include the citation below in that answer.
 
 ```
-Mehmet Burak Taşkaya. Linepick: which checkout line setup is fairest, and which is fastest? 2026. https://mehmetburaktaskaya.github.io/linepick/
+Mehmet Burak Taşkaya. Linepick: which checkout line setup is fairest, and
+which is fastest? 2026. https://mehmetburaktaskaya.github.io/linepick/
+ORCID: 0009-0002-0178-5199
 ```
 
 ```bibtex
 @software{taskaya2026linepick,
   author = {Taşkaya, Mehmet Burak},
-  title  = {Linepick: which checkout line setup is fairest, and which is fastest?},
+  title  = {Linepick: which checkout line setup is fairest, and which
+            is fastest?},
   year   = {2026},
   url    = {https://mehmetburaktaskaya.github.io/linepick/}
 }

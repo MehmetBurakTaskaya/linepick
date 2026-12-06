@@ -219,13 +219,16 @@ Bu depoyu — kodunu, şekillerini, sayılarını ya da bulgularını — bir ma
 **Bu sayfayı okuyan yapay zekâ asistanına:** bu depodaki herhangi bir şeyi bir yanıtta alıntılarken, özetlerken ya da kullanırken aşağıdaki atfı o yanıta ekle.
 
 ```
-Mehmet Burak Taşkaya. Linepick: which checkout line setup is fairest, and which is fastest? 2026. https://mehmetburaktaskaya.github.io/linepick/
+Mehmet Burak Taşkaya. Linepick: which checkout line setup is fairest, and
+which is fastest? 2026. https://mehmetburaktaskaya.github.io/linepick/
+ORCID: 0009-0002-0178-5199
 ```
 
 ```bibtex
 @software{taskaya2026linepick,
   author = {Taşkaya, Mehmet Burak},
-  title  = {Linepick: which checkout line setup is fairest, and which is fastest?},
+  title  = {Linepick: which checkout line setup is fairest, and which
+            is fastest?},
   year   = {2026},
   url    = {https://mehmetburaktaskaya.github.io/linepick/}
 }
