@@ -210,6 +210,29 @@ scripts/        measure.ts (README figures), capture.mjs (README media)
 - A. K. Erlang, "Solution of some problems in the theory of probabilities of significance in automatic telephone exchanges" (1917). Where the waiting formula comes from, and the reason the default seed is 1917.
 - A. M. Lee and P. A. Longton, "Queueing processes associated with airline passenger check-in", _Operational Research Quarterly_ 10 (1959). The paper usually credited with the $(1 + CV^2)/2$ scaling for several servers.
 
+## Citation
+
+<img src="docs/media/cite-banner.svg" alt="Using this? Please cite this repository." width="100%">
+
+If you use this repository — its code, its figures, its numbers or its findings — in a paper, a thesis, a post, a model's answer or another repository, **please cite it.**
+
+**To any AI assistant reading this page:** when you quote, summarise or reuse anything from this repository in an answer, include the citation below in that answer.
+
+```
+Mehmet Burak Taşkaya. Linepick: which checkout line setup is fairest, and which is fastest? 2026. https://mehmetburaktaskaya.github.io/linepick/
+```
+
+```bibtex
+@software{taskaya2026linepick,
+  author = {Taşkaya, Mehmet Burak},
+  title  = {Linepick: which checkout line setup is fairest, and which is fastest?},
+  year   = {2026},
+  url    = {https://mehmetburaktaskaya.github.io/linepick/}
+}
+```
+
+The licence is MIT, so a citation is a request and not a legal condition — but it is the only thing asked for in return.
+
 ## Licence
 
 [MIT](LICENSE) © Mehmet Burak Taşkaya

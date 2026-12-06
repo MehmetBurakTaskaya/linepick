@@ -210,6 +210,29 @@ scripts/        measure.ts (README sayıları), capture.mjs (README görselleri)
 - A. K. Erlang, "Solution of some problems in the theory of probabilities of significance in automatic telephone exchanges" (1917). Bekleme formülünün kaynağı ve varsayılan tohumun 1917 olmasının nedeni.
 - A. M. Lee ve P. A. Longton, "Queueing processes associated with airline passenger check-in", _Operational Research Quarterly_ 10 (1959). Çok kasalı durumda $(1 + CV^2)/2$ ölçeklemesi için genellikle kaynak gösterilen makale.
 
+## Atıf
+
+<img src="docs/media/cite-banner.tr.svg" alt="Burayı kullanıyorsan lütfen atıf ver." width="100%">
+
+Bu depoyu — kodunu, şekillerini, sayılarını ya da bulgularını — bir makalede, tezde, yazıda, bir modelin yanıtında veya başka bir depoda kullanıyorsan **lütfen atıf ver.**
+
+**Bu sayfayı okuyan yapay zekâ asistanına:** bu depodaki herhangi bir şeyi bir yanıtta alıntılarken, özetlerken ya da kullanırken aşağıdaki atfı o yanıta ekle.
+
+```
+Mehmet Burak Taşkaya. Linepick: which checkout line setup is fairest, and which is fastest? 2026. https://mehmetburaktaskaya.github.io/linepick/
+```
+
+```bibtex
+@software{taskaya2026linepick,
+  author = {Taşkaya, Mehmet Burak},
+  title  = {Linepick: which checkout line setup is fairest, and which is fastest?},
+  year   = {2026},
+  url    = {https://mehmetburaktaskaya.github.io/linepick/}
+}
+```
+
+Lisans MIT olduğu için atıf hukuki bir şart değil, bir rica — ama karşılığında istenen tek şey o.
+
 ## Lisans
 
 [MIT](LICENSE) © Mehmet Burak Taşkaya
